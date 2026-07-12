@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sunday Lacrosse — Game Day</title>
+<style>
+  :root{
+    --bg:#f3f4f2;
+    --card:#ffffff;
+    --ink:#1a1c1b;
+    --muted:#6c716a;
+    --line:#e7e9e4;
+    --accent:#16a34a;
+    --accent-wash:#eef8f1;
+    --time:#394239;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:22px 16px 60px;}
+
+  /* Header */
+  .head h1{font-size:1.5rem;font-weight:700;margin:0 0 4px;letter-spacing:-0.01em;}
+  .head .sub{color:var(--muted);font-size:0.86rem;margin:0 0 16px;}
+  .anchors{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
+  .pill{
+    background:var(--card);border:1px solid var(--line);border-radius:999px;
+    padding:7px 12px;font-size:0.74rem;font-weight:600;color:var(--time);
+    letter-spacing:0.03em;
+  }
+  .pill span{color:var(--muted);font-weight:600;margin-right:5px;text-transform:uppercase;font-size:0.66rem;letter-spacing:0.06em;}
+
+  /* Progress */
+  .progress{
+    position:sticky;top:0;z-index:5;background:var(--bg);
+    padding:10px 0 12px;margin-bottom:6px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .bar{flex:1;height:8px;border-radius:999px;background:#e4e7e2;overflow:hidden;}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .25s ease;}
+  .count{font-size:0.78rem;font-weight:600;color:var(--muted);white-space:nowrap;}
+  .reset{
+    border:0;background:none;color:var(--accent);font-size:0.78rem;font-weight:600;
+    cursor:pointer;padding:4px 2px;font-family:inherit;
+  }
+
+  /* Standalone note row */
+  .note{
+    background:var(--accent-wash);border:1px solid #d6efdd;border-radius:12px;
+    margin-bottom:16px;
+  }
+
+  /* Sections */
+  .section{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden;}
+  .section h2{
+    font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;
+    color:var(--muted);margin:0;padding:14px 16px 6px;
+  }
+
+  /* Items */
+  .item{
+    display:flex;align-items:center;gap:12px;
+    padding:13px 16px;min-height:52px;cursor:pointer;
+    border-top:1px solid var(--line);
+  }
+  .section .item:first-of-type{border-top:0;}
+  .note .item{border-top:0;min-height:48px;}
+
+  .cb{
+    appearance:none;-webkit-appearance:none;margin:0;flex:0 0 auto;
+    width:24px;height:24px;border:2px solid #cbd0c9;border-radius:7px;background:#fff;
+    display:grid;place-content:center;transition:background .15s ease,border-color .15s ease;
+  }
+  .cb::after{
+    content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;
+    transform:rotate(45deg) scale(0);transition:transform .15s ease;margin-top:-2px;
+  }
+  .cb:checked{background:var(--accent);border-color:var(--accent);}
+  .cb:checked::after{transform:rotate(45deg) scale(1);}
+  .cb:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+  .time{
+    flex:0 0 auto;width:52px;font-size:0.82rem;font-weight:600;color:var(--time);
+    font-variant-numeric:tabular-nums;
+  }
+  .task{flex:1;font-size:1rem;color:var(--ink);}
+  .task small{display:block;color:var(--muted);font-size:0.8rem;font-weight:400;margin-top:1px;}
+
+  .cb:checked ~ .task{color:var(--muted);text-decoration:line-through;text-decoration-color:#b8bdb5;}
+  .cb:checked ~ .task small{text-decoration:line-through;}
+  .cb:checked ~ .time{color:var(--muted);opacity:.55;}
+
+  .foot{color:var(--muted);font-size:0.75rem;text-align:center;margin-top:22px;}
+
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <h1>Sunday Lacrosse</h1>
+    <p class="sub">Pickup games · Grand Park Events Center, Field 3 · Westfield</p>
+    <div class="anchors">
+      <div class="pill"><span>Wake</span>9:30</div>
+      <div class="pill"><span>Leave</span>10:25</div>
+      <div class="pill"><span>Suited by</span>11:30</div>
+      <div class="pill"><span>Games</span>12:00</div>
+    </div>
+  </div>
+
+  <div class="progress">
+    <div class="bar"><i id="fill"></i></div>
+    <div class="count" id="count">0 of 24</div>
+    <button class="reset" id="reset">Reset</button>
+  </div>
+
+  <div class="note">
+    <label class="item">
+      <input type="checkbox" class="cb" data-id="rsvp">
+      <span class="task">RSVP in League Apps <small>Do this anytime so you're counted</small></span>
+    </label>
+  </div>
+
+  <div class="section">
+    <h2>At home</h2>
+    <label class="item"><input type="checkbox" class="cb" data-id="wake"><span class="time">9:30</span><span class="task">Wake up</span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="groceries"><span class="time">9:35</span><span class="task">Grab the grocery delivery off the porch, take it downstairs, put away</span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="hydrate"><span class="time">9:42</span><span class="task">Eat a banana and drink a Gatorade <small>Hydrate early</small></span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="clothes"><span class="time">9:48</span><span class="task">Get game clothes out of the dryer</span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="shower"><span class="time">9:52</span><span class="task">Shower</span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="oatmeal"><span class="time">10:05</span><span class="task">Make oatmeal</span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="eat"><span class="time">10:12</span><span class="task">Eat oatmeal <small>A little PLL if there's time</small></span></label>
+  </div>
+
+  <div class="section">
+    <h2>Pack the gear bag</h2>
+    <label class="item"><input type="checkbox" class="cb" data-id="helmet"><span class="task">Helmet</span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="chest"><span class="task">Chest protector</span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="gloves"><span class="task">Gloves</span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="stick"><span class="task">Goalie stick</span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="cup"><span class="task">Cup</span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="shoes"><span class="task">Turf shoes <small>Indoor turf, not cleats</small></span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="gameclothes"><span class="task">Game clothes</span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="bar"><span class="task">Barebells bar for after</span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="drink"><span class="task">Water or Gatorade for the road</span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="keys"><span class="task">Keys, phone, wallet</span></label>
+  </div>
+
+  <div class="section">
+    <h2>Getting there</h2>
+    <label class="item"><input type="checkbox" class="cb" data-id="load"><span class="time">10:22</span><span class="task">Load the car</span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="leave"><span class="time">10:25</span><span class="task">Leave <small>About a 30-minute drive</small></span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="park"><span class="time">11:00</span><span class="task">Arrive and park <small>Lot C or D, by the Events Center entrance</small></span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="inside"><span class="time">11:15</span><span class="task">Inside — walk right to Field 3 and start suiting up</span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="ready"><span class="time">11:30</span><span class="task">On the turf, loose and ready <small>Warm up, sticks-in, teams sorted</small></span></label>
+    <label class="item"><input type="checkbox" class="cb" data-id="games"><span class="time">12:00</span><span class="task">Games start</span></label>
+  </div>
+
+  <p class="foot">Grand Park Events Center · 19000 Grand Park Blvd, Westfield</p>
+
+</div>
+
+<script>
+  var KEY = "lax_gameday_v1";
+  var boxes = Array.prototype.slice.call(document.querySelectorAll(".cb"));
+  var fill = document.getElementById("fill");
+  var count = document.getElementById("count");
+  var reset = document.getElementById("reset");
+
+  function refresh(){
+    var done = boxes.filter(function(b){ return b.checked; }).length;
+    var total = boxes.length;
+    fill.style.width = (total ? (done/total*100) : 0) + "%";
+    count.textContent = (done === total && total > 0)
+      ? ("All set — " + done + " of " + total)
+      : (done + " of " + total);
+  }
+
+  async function save(){
+    try{
+      if(!window.storage) return;
+      var ids = boxes.filter(function(b){ return b.checked; }).map(function(b){ return b.dataset.id; });
+      await window.storage.set(KEY, JSON.stringify(ids), false);
+    }catch(e){}
+  }
+
+  async function load(){
+    try{
+      if(window.storage){
+        var res = await window.storage.get(KEY, false);
+        if(res && res.value){
+          var ids = JSON.parse(res.value);
+          boxes.forEach(function(b){ if(ids.indexOf(b.dataset.id) !== -1) b.checked = true; });
+        }
+      }
+    }catch(e){}
+    refresh();
+  }
+
+  boxes.forEach(function(b){
+    b.addEventListener("change", function(){ refresh(); save(); });
+  });
+
+  reset.addEventListener("click", function(){
+    boxes.forEach(function(b){ b.checked = false; });
+    refresh();
+    save();
+  });
+
+  load();
+</script>
+</body>
+</html>
